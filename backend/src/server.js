@@ -35,7 +35,11 @@ async function start() {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-process.on('unhandledRejection', (reason) => logger.error('Unhandled rejection', { reason: String(reason) }));
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled rejection', {
+    error: reason instanceof Error ? reason : new Error(String(reason)),
+  });
+});
 
 start().catch((err) => {
   logger.error('Failed to start server', { message: err.message });

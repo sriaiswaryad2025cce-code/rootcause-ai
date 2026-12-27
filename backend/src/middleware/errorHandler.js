@@ -1,5 +1,4 @@
 import logger from '../utils/logger.js';
-
 export function notFound(req, res) {
   res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
 }
@@ -36,6 +35,9 @@ export function errorHandler(err, req, res, next) {
   }
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     return res.status(401).json({ success: false, message: 'Invalid or expired token' });
+  }
+  if (res.headersSent) {
+    return next(err);
   }
 
   // Unknown: log full detail server-side, return nothing internal to the client

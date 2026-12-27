@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import Workspace from '../models/Workspace.js';
 import User from '../models/User.js';
 import { signToken } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
@@ -44,14 +45,42 @@ export const profileSchema = z
 
 const authResponse = (user) => ({ success: true, token: signToken(user._id), user });
 
+
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
-  const exists = await User.exists({ email });
-  if (exists) throw new AppError('An account with this email already exists', 409);
 
-  const user = await User.create({ name, email, password });
-  res.status(201).json(authResponse(user));
+  const exists = await User.exists({ email });
+  if (exists) {
+    throw new AppError('An account with this email already exists', 409);
+  }
+
+  // Create a workspace for the new user
+  const workspace = await Workspace.create({
+    name: `${name}'s Workspace`,
+  });
+
+  try {
+    // Create user and link the workspace
+    const user = await User.create({
+      name,
+      email,
+      password,
+      workspaceId: workspace._id,
+      role: 'admin',
+    });
+
+    // Set workspace owner
+    workspace.ownerId = user._id;
+    await workspace.save();
+
+    res.status(201).json(authResponse(user));
+  } catch (error) {
+    // Clean up workspace if user creation fails
+    await Workspace.findByIdAndDelete(workspace._id);
+    throw error;
+  }
 });
+
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;

@@ -45,6 +45,22 @@ vi.mock('../models/User.js', () => {
   };
 });
 
+vi.mock('../models/Workspace.js', () => ({
+  default: {
+    create: async (data) => ({
+      _id: 'workspace-test-1',
+      ...data,
+      ownerId: null,
+      save: async function () {
+        return this;
+      },
+    }),
+
+    findByIdAndDelete: async () => null,
+  },
+}));
+
+
 let app;
 
 beforeAll(async () => {
