@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-navy-900 font-sans text-slate-200 antialiased;
+    background-image: radial-gradient(1200px 600px at 80% -10%, rgba(139, 92, 246, 0.12), transparent),
+      radial-gradient(900px 500px at -10% 0%, rgba(79, 109, 255, 0.1), transparent);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-navy-600/60 bg-navy-800/80 p-5 shadow-sm backdrop-blur;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-500 to-accent-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-navy-600 px-4 py-2 text-sm text-slate-300 transition hover:bg-navy-700;
+  }
+  .input {
+    @apply w-full rounded-lg border border-navy-600 bg-navy-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-brand-500;
+  }
+}
